@@ -173,7 +173,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
 <div class="wrap">
   <header class="hero">
     <button class="lang-toggle" id="langToggle" type="button">EN</button>
-    <div class="kicker" data-i18n="kicker">CHUNITHM X-VERSE-X · 國際版</div>
+    <div class="kicker" data-i18n="kicker">CHUNITHM Mate · 國際版</div>
     <h1 id="playerName">ＺＺＧ△Ｈ．ＩＣ</h1>
     <div class="team" id="playerTeam">隊伍 α×β＝△ＺＺＧ△</div>
     <div class="hero-grid">
@@ -297,7 +297,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
     資料來源：試算表「CHUNITHM總成績」（基本資料 / 各難度 / WORLD'S END / LinkedGate / 稱號分頁），頁面開啟時即時抓取；抓不到時顯示內嵌快照。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。
   </div>
 </div>
-<div class="ver">v2026.12.21-7</div>
+<div class="ver">v2026.12.21-8</div>
 
 <script>
 "use strict";
@@ -349,7 +349,7 @@ var state = { basic:SNAPSHOT, songs:[], titles:[], gates:SNAPSHOT.gates, live:fa
 var LANG="zh";
 try{var savedLang=localStorage.getItem("chunithm-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
 var I18N={
-zh:{docTitle:"CHUNITHM 進度總覽",kicker:"CHUNITHM X-VERSE-X · 國際版",level:"等級",plays:"總遊玩",charts:"有成績譜面",
+zh:{docTitle:"CHUNITHM 進度總覽",kicker:"CHUNITHM Mate · 國際版",level:"等級",plays:"總遊玩",charts:"有成績譜面",
 navOverview:"總覽",navAll:"全曲",navTitles:"稱號",diffProgress:"難度進度",diffProgressNote:"有成績 / 總譜面",
 ratingHow:"Rating 怎麼算",
 ratingExplain:"現在的 Rating 是 <b>BEST 30</b>（歷代最佳 30 張）＋ <b>NEW 20</b>（當版本最佳 20 張），共 50 張單曲 Rating 取平均。單曲 Rating = 譜面定數 + 分數加成，SSS+（1,009,000）封頂 <b>+2.15</b>；S（975,000）剛好等於定數。",
@@ -369,12 +369,12 @@ syncLoading:"同步中…正在抓取試算表「CHUNITHM總成績」九個分�
 syncPending:" · 全曲 / 稱號待爬蟲填入",syncFail:"抓取失敗，顯示內嵌快照（快照日期 {date}，非即時資料）",
 unlocked:"已解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
 allCount:"共 {n} 張譜面（已同步 {total} 張）",
-allEmpty:"<b>全曲成績待同步</b>難度分頁還沒填資料（目前已知有成績 525 張：MASTER 410、ULTIMA 43、EXPERT 70、BASIC / ADVANCED 各 1）。<br>本機爬蟲腳本跑完寫入試算表後，這裡會自動顯示並可篩選。",
+allEmpty:"<b>全曲成績抓取失敗</b>試算表難度分頁暫時抓不到，按上方「重新同步」再試一次。",
 allNoMatch:"<b>沒有符合的譜面</b>換個篩選條件試試。",show600:"只顯示前 600 張，請用篩選縮小範圍。",
 titleNote:"共 {n} 個",titleCount:"符合 {n} 個",
-titleEmpty:"<b>稱號清單待同步</b>NET 上有 164 個稱號可爬，爬蟲腳本跑完寫入「稱號」分頁後這裡就能查。",
+titleEmpty:"<b>稱號清單抓取失敗</b>試算表「稱號」分頁暫時抓不到，按上方「重新同步」再試一次。",
 titleNoMatch:"<b>沒有符合的稱號</b>換個關鍵字試試。",synced:"同步 "},
-en:{docTitle:"CHUNITHM Progress Overview",kicker:"CHUNITHM X-VERSE-X · International",level:"Level",plays:"Play Count",charts:"Charts Played",
+en:{docTitle:"CHUNITHM Progress Overview",kicker:"CHUNITHM Mate · International",level:"Level",plays:"Play Count",charts:"Charts Played",
 navOverview:"Overview",navAll:"All Songs",navTitles:"Titles",diffProgress:"Difficulty Progress",diffProgressNote:"played / total charts",
 ratingHow:"How Rating Works",
 ratingExplain:"Rating is the average of 50 charts: <b>BEST 30</b> (best 30 of all time) + <b>NEW 20</b> (best 20 of the current version). A chart's rating = chart constant + score bonus, capped at <b>+2.15</b> for SSS+ (1,009,000); S (975,000) equals the constant exactly.",
@@ -394,10 +394,10 @@ syncLoading:"Syncing… fetching all nine tabs of “CHUNITHM總成績”",syncO
 syncPending:" · All songs / titles pending crawler",syncFail:"Fetch failed; showing embedded snapshot (snapshot date {date}, not live data)",
 unlocked:"Unlocked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
 allCount:"{n} charts (synced {total})",
-allEmpty:"<b>All-song scores pending sync</b>The difficulty tabs have no data yet (525 charts known played: MASTER 410, ULTIMA 43, EXPERT 70, BASIC / ADVANCED 1 each).<br>Once the local crawler writes to the spreadsheet, scores will appear here with filters.",
+allEmpty:"<b>Failed to fetch all-song scores</b>The difficulty tabs could not be loaded; use Resync above to try again.",
 allNoMatch:"<b>No matching charts</b>Try different filters.",show600:"Showing the first 600 only; narrow it down with filters.",
 titleNote:"{n} total",titleCount:"{n} matching",
-titleEmpty:"<b>Title list pending sync</b>NET has 164 titles to crawl; once the crawler writes them to the Titles tab, they can be searched here.",
+titleEmpty:"<b>Failed to fetch titles</b>The Titles tab could not be loaded; use Resync above to try again.",
 titleNoMatch:"<b>No matching titles</b>Try another keyword.",synced:"Synced "}
 };
 function t(key,vars){
@@ -519,36 +519,82 @@ function parseCSV(text){
   if(cur!==""||row.length){row.push(cur);rows.push(row);}
   return rows.filter(function(r){return r.some(function(x){return String(x).trim()!==""})});
 }
+/* 用 export CSV 抓取：gviz 會依欄位型別推斷，混合欄的文字（玩家名/隊伍/稱號）
+   與數值欄表頭（等級/定數/分數）會被吃掉，導致整包解析失敗。export 保留原值。 */
+var SHEET_GID={"基本資料":1275804269,"BASIC":2102590394,"ADVANCED":1674147640,
+  "EXPERT":133326489,"MASTER":1012611202,"ULTIMA":523408486,"WORLD'S END":1950987242,
+  "LinkedGate":195676017,"稱號":677632863};
 function fetchSheet(name){
-  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(name)+"&_="+Date.now();
+  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/export?format=csv&gid="+SHEET_GID[name]+"&_="+Date.now();
   return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(parseCSV);
 }
+/* 基本資料 B 欄少數格子帶日期/分數格式，export 會輸出格式化字串（如 4657/8/24）；
+   再抓 gviz JSON 的原始數值 v，依 A 欄文字對列修補非數字格。 */
+function fetchBasic(){
+  var gviz="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:json&headers=0&sheet="+
+    encodeURIComponent("基本資料")+"&_="+Date.now();
+  var raw=fetch(gviz).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(txt){
+      var m=txt.match(/\{[\s\S]*\}/); if(!m) return null;
+      var j=JSON.parse(m[0]);
+      return (j.table&&j.table.rows)||null;
+    }).catch(function(){return null;});
+  return Promise.all([fetchSheet("基本資料"),raw]).then(function(res){
+    var rows=res[0],grows=res[1];
+    if(grows){
+      var byLabel={};
+      grows.forEach(function(gr){
+        var c=gr.c||[];
+        if(c[0]&&c[0].v!=null&&c[1]&&typeof c[1].v==="number")
+          byLabel[String(c[0].v).trim()]=c[1].v;
+      });
+      rows.forEach(function(r){
+        var key=String(r[0]||"").trim();
+        var cur=String(r[1]||"").trim();
+        if(key&&byLabel.hasOwnProperty(key)&&
+           (cur===""||/^\d{3,}\/\d{1,2}\/\d{1,2}/.test(cur)||/^\d+\/\d+$/.test(cur)))
+          r[1]=String(byLabel[key]);
+      });
+    }
+    return rows;
+  });
+}
+/* 分數格被日期格式顯示時（如 4657/8/24 0:00），換算回 Sheets 序號即原分數 */
+function repairScore(x){
+  var s=String(x==null?"":x).trim();
+  var n=Number(s.replace(/,/g,""));
+  if(!isNaN(n)&&s!=="") return n;
+  var m=s.match(/^(\d{3,})\/(\d{1,2})\/(\d{1,2})/);
+  if(m){
+    var days=Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000);
+    if(days>0) return days;
+  }
+  return NaN;
+}
 
-/* 基本資料分頁：A 欄標籤因 gviz 型別推斷會遺失，依列順序 + 錨點解析 */
+/* 基本資料分頁：A 欄標籤 + B 欄值；BEST 30 / NEW 20 段落為 A 曲名 B 分數 */
 function parseBasic(rows){
   if(!rows || rows.length<20) return null;
-  var v=function(i){return rows[i]&&rows[i][1]!=null?String(rows[i][1]).trim():""};
-  var rating=v(4);
-  if(!/^\d+(\.\d+)?$/.test(rating)) return null;
-  var out={
-    player:v(1), lv:v(2), team:v(3), rating:rating, bestTitle:v(5),
-    op:v(6), playCount:v(7), syncDate:v(10), lastPlay:v(11),
-    diffStats:[], totalStat:"", best:[], new20:[]
-  };
-  var names=["BASIC","ADVANCED","EXPERT","MASTER","ULTIMA"];
-  for(var i=0;i<5;i++) out.diffStats.push([names[i], v(13+i)]);
-  out.totalStat=v(18);
-  var sections=[],cur=null;
+  var byLabel={},sections=[],cur=null;
   rows.forEach(function(r){
-    if(String(r[1]).trim()==="曲名"){cur=[];sections.push(cur);return;}
-    if(cur && /^\d+$/.test(String(r[0]).trim()) && r[1]){
-      cur.push([String(r[1]).trim(), Number(String(r[2]).replace(/,/g,""))]);
+    var a=String(r[0]==null?"":r[0]).trim(), b=String(r[1]==null?"":r[1]).trim();
+    if(a==="BEST 30"||a==="NEW 20"){cur=[];sections.push(cur);return;}
+    if(cur){
+      if(a==="曲名")return;
+      if(a){cur.push([a,repairScore(b)]);return;}
     }
+    if(a&&!(a in byLabel))byLabel[a]=b;
   });
-  if(sections.length>=2 && sections[0].length && sections[1].length){
-    out.best=sections[0]; out.new20=sections[1];
-  }else return null;
-  return out;
+  var rating=byLabel["Rating"]||"";
+  if(!/^\d+(\.\d+)?$/.test(rating)) return null;
+  if(sections.length<2||!sections[0].length||!sections[1].length) return null;
+  return {
+    player:byLabel["玩家名"]||"", lv:byLabel["Lv"]||"", team:byLabel["隊伍"]||"",
+    rating:rating, bestTitle:byLabel["稱號"]||"",
+    op:byLabel["OVER POWER"]||"", playCount:byLabel["總遊玩"]||"",
+    syncDate:byLabel["同步時間"]||"", lastPlay:byLabel["最後遊玩"]||"",
+    diffStats:[], totalStat:"", best:sections[0], new20:sections[1]
+  };
 }
 function parseSongs(name,rows){
   if(!rows||rows.length<2) return [];
@@ -561,7 +607,7 @@ function parseSongs(name,rows){
   var truthy=function(x){x=String(x==null?"":x).trim().toUpperCase();
     return x!==""&&x!=="FALSE"&&x!=="0"&&x!=="否"&&x!=="-"&&x!=="無";};
   return rows.slice(1).filter(function(r){return String(r[iTitle]||"").trim()!==""}).map(function(r){
-    var score=Number(String(r[iScore]||"").replace(/,/g,""));
+    var score=iScore>=0?repairScore(r[iScore]):NaN;
     var constant=iConst>=0?parseFloat(r[iConst]):NaN;
     var rt=iRT>=0?parseFloat(r[iRT]):NaN;
     if(isNaN(rt)&&!isNaN(constant)&&!isNaN(score)) rt=playRating(constant,score);
@@ -642,7 +688,7 @@ function renderGates(){
 var GRADES=["SSS+","SSS","SS+","SS","S+","S","AAA","AA","A","BBB以下"];
 var selDiff={}, selGrade={};
 DIFFS.forEach(function(d){selDiff[d]=true});
-function gradeBucket(g){return GRADES.indexOf(g)>=0?g:"BBB以下"}
+function gradeBucket(g){if(!g)return "";return GRADES.indexOf(g)>=0?g:"BBB以下"}
 function buildChips(){
   $("fDiff").innerHTML='<span class="flab">'+t("difficulty")+'</span>'+DIFFS.map(function(d){
     return '<button class="chip'+(selDiff[d]?" on":"")+'" data-diff="'+esc(d)+'">'+esc(d)+'</button>';
@@ -708,8 +754,8 @@ function renderAll(){
       (s.cat?'<span>'+esc(s.cat)+'</span>':"")+
       (s.ver?'<span>'+esc(s.ver)+'</span>':"")+
       (s.aj?'<span class="tag aj">AJ</span>':s.fc?'<span class="tag fc">FC</span>':"")+
-      '</div></div><div class="right"><div class="score">'+fmtScore(s.score)+
-      ' '+gradeHTML(s.grade)+'</div>'+
+      '</div></div><div class="right"><div class="score">'+(s.score>0?fmtScore(s.score):"—")+
+      (s.grade?' '+gradeHTML(s.grade):"")+'</div>'+
       (!isNaN(s.rating)?'<div class="rt">'+t("songRating")+' '+s.rating.toFixed(2)+'</div>':"")+
       '</div></div>';
   }).join("")+(list.length>600?'<div class="count-line">'+t("show600")+'</div>':"");
@@ -888,7 +934,7 @@ function syncScores(){
   if(syncing)return;
   syncing=true;
   state.syncState="loading";updateSync();
-  var jobs=[fetchSheet("基本資料")].concat(DIFFS.map(fetchSheet)).concat([fetchSheet("LinkedGate"),fetchSheet("稱號")]);
+  var jobs=[fetchBasic()].concat(DIFFS.map(fetchSheet)).concat([fetchSheet("LinkedGate"),fetchSheet("稱號")]);
   Promise.allSettled(jobs).then(function(res){
   var ok=false;
   var basic=res[0].status==="fulfilled"?parseBasic(res[0].value):null;
@@ -916,6 +962,17 @@ function syncScores(){
     state.live=true;
     var now=new Date();
     state.syncedAt=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
+    /* 難度進度由全曲資料計算（基本資料分頁不再存進度列） */
+    if(state.songs.length){
+      var names=["BASIC","ADVANCED","EXPERT","MASTER","ULTIMA"],have=0,total=0;
+      state.basic.diffStats=names.map(function(d){
+        var list=state.songs.filter(function(s){return s.diff===d});
+        var played=list.filter(function(s){return s.score>0}).length;
+        have+=played;total+=list.length;
+        return [d,played+" / "+list.length];
+      });
+      state.basic.totalStat=have+" / "+total;
+    }
   }
   renderBasic();renderGates();
   fillSelect("fCat",uniq(state.songs.map(function(s){return s.cat})).sort());
