@@ -38,7 +38,14 @@ button{min-height:38px;cursor:pointer}
 .stat{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 14px;min-width:128px;flex:1}
 .stat .lab{font-size:12px;color:var(--muted)}
 .stat .val{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sync-line{margin-top:14px;font-size:13px;color:var(--muted);position:relative;z-index:1}
+.sync-line{margin-top:14px;font-size:13px;color:var(--muted);position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sync-line .sync-msg{display:inline-flex;align-items:center;min-width:0}
+.resync-btn{border:1px solid var(--line);background:rgba(10,14,24,.85);color:var(--ink);border-radius:999px;padding:5px 14px;font-weight:700;font-size:13px;min-height:32px}
+.resync-btn:hover:not(:disabled){border-color:var(--yellow);color:var(--yellow)}
+.resync-btn:disabled{opacity:.55;cursor:wait}
+.sync-line.loading .dot{background:var(--cyan);animation:syncPulse 1s ease-in-out infinite}
+@keyframes syncPulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.sync-line.loading .dot{animation:none}}
 .sync-line .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dim);margin-right:6px;vertical-align:1px}
 .sync-line.ok .dot{background:var(--bas)}
 .sync-line.warn .dot{background:var(--adv)}
@@ -182,7 +189,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
         <div class="stat"><div class="lab" data-i18n="charts">有成績譜面</div><div class="val" id="statCharts">525 / 6,528</div></div>
       </div>
     </div>
-    <div class="sync-line" id="syncLine"><span class="dot"></span><span id="syncText">載入試算表中…</span></div>
+    <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">同步中…</span></span><button class="resync-btn" id="resyncBtn" type="button" data-i18n="resync" disabled>重新同步</button></div>
   </header>
 
   <nav class="tabs" id="tabs">
@@ -290,7 +297,7 @@ table.bonus th{color:var(--muted);font-size:12.5px;letter-spacing:.06em}
     資料來源：試算表「CHUNITHM總成績」（基本資料 / 各難度 / WORLD'S END / LinkedGate / 稱號分頁），頁面開啟時即時抓取；抓不到時顯示內嵌快照。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。
   </div>
 </div>
-<div class="ver">v2026.12.21-6</div>
+<div class="ver">v2026.12.21-7</div>
 
 <script>
 "use strict";
@@ -337,7 +344,7 @@ var SNAPSHOT = {
     {gate:"NEW",song:"轆轤首",artist:"かねこちはる",version:"NEW",status:"待確認",score:"",grade:"",note:""}
   ]
 };
-var state = { basic:SNAPSHOT, songs:[], titles:[], gates:SNAPSHOT.gates, live:false, syncState:"loading" };
+var state = { basic:SNAPSHOT, songs:[], titles:[], gates:SNAPSHOT.gates, live:false, syncState:"loading", syncedAt:"", failedCount:0 };
 /* ---------- i18n（中文為主，右上角切換，localStorage 記住） ---------- */
 var LANG="zh";
 try{var savedLang=localStorage.getItem("chunithm-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
@@ -358,8 +365,8 @@ all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",gateNote:"Link
 gateExplain:"每個 GATE 對應一個舊版本，打完課題曲打倒 BOSS 曲即可解禁。ORIGIN 的 BOSS 曲是神鳴，已解禁；其他 GATE 的狀態等下次同步成績後逐個確認。",
 foot:"資料來源：試算表「CHUNITHM總成績」（基本資料 / 各難度 / WORLD'S END / LinkedGate / 稱號分頁），頁面開啟時即時抓取；抓不到時顯示內嵌快照。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。",
 team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
-syncLoading:"載入試算表中…",syncOk:"已同步試算表「CHUNITHM總成績」· 資料同步 {date}",syncLastPlay:" · 最後遊玩 {date}",
-syncPending:" · 全曲 / 稱號待爬蟲填入",syncFail:"試算表抓取失敗，顯示內嵌快照（同步 {date}）",
+syncLoading:"同步中…正在抓取試算表「CHUNITHM總成績」九個分頁",syncOk:"已同步試算表「CHUNITHM總成績」· {time} 抓取 · 資料同步 {date}",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",
+syncPending:" · 全曲 / 稱號待爬蟲填入",syncFail:"抓取失敗，顯示內嵌快照（快照日期 {date}，非即時資料）",
 unlocked:"已解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
 allCount:"共 {n} 張譜面（已同步 {total} 張）",
 allEmpty:"<b>全曲成績待同步</b>難度分頁還沒填資料（目前已知有成績 525 張：MASTER 410、ULTIMA 43、EXPERT 70、BASIC / ADVANCED 各 1）。<br>本機爬蟲腳本跑完寫入試算表後，這裡會自動顯示並可篩選。",
@@ -383,8 +390,8 @@ all:"All",allRarity:"All rarities",allStatus:"All statuses",gateNote:"Linked VER
 gateExplain:"Each GATE corresponds to a past version: clear its assigned songs and defeat the BOSS song to unlock it. ORIGIN's BOSS song is 神鳴, already unlocked; other GATEs will be confirmed one by one after the next score sync.",
 foot:"Data source: the “CHUNITHM總成績” spreadsheet (Profile / difficulty / WORLD'S END / LinkedGate / Titles tabs), fetched live on page load; an embedded snapshot is shown if the fetch fails. Chart constants follow CRITLOG International, as NET does not show constants. Jackets are matched against the ChuniMaru international library (1,604 songs); unmatched songs use a color block with the title's first character.",
 team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
-syncLoading:"Loading spreadsheet…",syncOk:"Synced with “CHUNITHM總成績” · Data synced {date}",syncLastPlay:" · Last played {date}",
-syncPending:" · All songs / titles pending crawler",syncFail:"Spreadsheet fetch failed; showing embedded snapshot (synced {date})",
+syncLoading:"Syncing… fetching all nine tabs of “CHUNITHM總成績”",syncOk:"Synced with “CHUNITHM總成績” · fetched {time} · data synced {date}",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",
+syncPending:" · All songs / titles pending crawler",syncFail:"Fetch failed; showing embedded snapshot (snapshot date {date}, not live data)",
 unlocked:"Unlocked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
 allCount:"{n} charts (synced {total})",
 allEmpty:"<b>All-song scores pending sync</b>The difficulty tabs have no data yet (525 charts known played: MASTER 410, ULTIMA 43, EXPERT 70, BASIC / ADVANCED 1 each).<br>Once the local crawler writes to the spreadsheet, scores will appear here with filters.",
@@ -415,17 +422,25 @@ function applyStaticLang(){
   $("langToggle").textContent=LANG==="en"?"中":"EN";
 }
 function updateSync(){
-  var line=$("syncLine"),b=state.basic;
+  var line=$("syncLine"),b=state.basic,btn=$("resyncBtn");
+  btn.disabled=state.syncState==="loading";
+  btn.textContent=state.syncState==="loading"?t("resyncing"):t("resync");
   if(state.syncState==="ok"){
     line.className="sync-line ok";
-    $("syncText").textContent=t("syncOk",{date:b.syncDate||"—"})+
+    $("syncText").textContent=t("syncOk",{time:state.syncedAt||"—",date:b.syncDate||"—"})+
       (b.lastPlay?t("syncLastPlay",{date:b.lastPlay}):"")+
       (state.songs.length?"":t("syncPending"));
+  }else if(state.syncState==="partial"){
+    line.className="sync-line warn";
+    $("syncText").textContent=t("syncPartial",{n:state.failedCount,time:state.syncedAt||"—"});
+  }else if(state.syncState==="stale"){
+    line.className="sync-line warn";
+    $("syncText").textContent=t("syncFailKeep",{time:state.syncedAt||"—",date:b.syncDate||"—"});
   }else if(state.syncState==="warn"){
     line.className="sync-line warn";
     $("syncText").textContent=t("syncFail",{date:SNAPSHOT.syncDate});
   }else{
-    line.className="sync-line";
+    line.className="sync-line loading";
     $("syncText").textContent=t("syncLoading");
   }
 }
@@ -505,7 +520,7 @@ function parseCSV(text){
   return rows.filter(function(r){return r.some(function(x){return String(x).trim()!==""})});
 }
 function fetchSheet(name){
-  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(name);
+  var url="https://docs.google.com/spreadsheets/d/"+SHEET_ID+"/gviz/tq?tqx=out:csv&headers=0&sheet="+encodeURIComponent(name)+"&_="+Date.now();
   return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(parseCSV);
 }
 
@@ -868,8 +883,13 @@ $("langToggle").onclick=function(){
   Object.keys(selectCache).forEach(function(id){fillSelect(id,selectCache[id].values,selectCache[id].labelKey)});
   renderBasic();renderGates();buildChips();renderAll();renderTitles();calc();updateSync();
 };
-var jobs=[fetchSheet("基本資料")].concat(DIFFS.map(fetchSheet)).concat([fetchSheet("LinkedGate"),fetchSheet("稱號")]);
-Promise.allSettled(jobs).then(function(res){
+var syncing=false;
+function syncScores(){
+  if(syncing)return;
+  syncing=true;
+  state.syncState="loading";updateSync();
+  var jobs=[fetchSheet("基本資料")].concat(DIFFS.map(fetchSheet)).concat([fetchSheet("LinkedGate"),fetchSheet("稱號")]);
+  Promise.allSettled(jobs).then(function(res){
   var ok=false;
   var basic=res[0].status==="fulfilled"?parseBasic(res[0].value):null;
   if(basic){state.basic=basic;ok=true;}
@@ -877,20 +897,39 @@ Promise.allSettled(jobs).then(function(res){
   DIFFS.forEach(function(d,i){
     if(res[1+i].status==="fulfilled")songs=songs.concat(parseSongs(d,res[1+i].value));
   });
-  state.songs=songs;
   var gates=res[7].status==="fulfilled"?parseGates(res[7].value):null;
-  if(gates)state.gates=gates;
-  if(res[8].status==="fulfilled")state.titles=parseTitles(res[8].value);
-  state.live=ok;
+  var failed=res.filter(function(r){return r.status!=="fulfilled"}).length;
+  state.failedCount=failed;
+  if(ok&&!failed){
+    state.songs=songs;
+    if(gates)state.gates=gates;
+    if(res[8].status==="fulfilled")state.titles=parseTitles(res[8].value);
+  }else if(ok&&!state.live){
+    state.songs=songs;
+    if(gates)state.gates=gates;
+    if(res[8].status==="fulfilled")state.titles=parseTitles(res[8].value);
+  }
+  if(!ok&&!state.live){
+    state.basic=SNAPSHOT;state.songs=[];state.titles=[];state.gates=SNAPSHOT.gates;
+  }
+  if(ok){
+    state.live=true;
+    var now=new Date();
+    state.syncedAt=("0"+now.getHours()).slice(-2)+":"+("0"+now.getMinutes()).slice(-2);
+  }
   renderBasic();renderGates();
   fillSelect("fCat",uniq(state.songs.map(function(s){return s.cat})).sort());
   fillSelect("fLevel",uniq(state.songs.map(function(s){return s.level})).sort(function(a,b){return parseFloat(a)-parseFloat(b)}));
   fillSelect("tRarity",uniq(state.titles.map(function(t){return t.rarity})),"allRarity");
   fillSelect("tStatus",uniq(state.titles.map(function(t){return t.status})),"allStatus");
   renderAll();renderTitles();
-  state.syncState=ok?"ok":"warn";
+  state.syncState=ok?(failed?"partial":"ok"):(state.live?"stale":"warn");
+  syncing=false;
   updateSync();
-});
+  });
+}
+$("resyncBtn").onclick=syncScores;
+syncScores();
 </script>
 </body>
 </html>
