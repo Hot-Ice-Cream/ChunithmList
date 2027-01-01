@@ -319,20 +319,20 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
   <header class="hero">
     <button class="lang-toggle" id="langToggle" type="button">EN</button>
     <div class="kicker" data-i18n="kicker">CHUNITHM Mate · 國際版</div>
-    <h1 id="playerName">ＺＺＧ△Ｈ．ＩＣ</h1>
-    <div class="team" id="playerTeam">隊伍 α×β＝△ＺＺＧ△</div>
+    <h1 id="playerName">載入中…</h1>
+    <div class="team" id="playerTeam"></div>
     <div class="hero-grid">
       <div class="rating-box">
         <div class="lab">RATING</div>
-        <div class="val" id="ratingVal">16.99</div>
-        <div class="sub" id="ratingSub">歷史最高 THE ACHIEVER／RATING 17.00</div>
+        <div class="val" id="ratingVal">—</div>
+        <div class="sub" id="ratingSub"></div>
         <div class="rating-verify" id="ratingVerify" aria-live="polite" hidden></div>
       </div>
       <div class="stat-row">
-        <div class="stat"><div class="lab" data-i18n="level">等級</div><div class="val" id="statLv">Lv.92</div></div>
-        <div class="stat"><div class="lab">OVER POWER</div><div class="val" id="statOP">35616.60</div></div>
-        <div class="stat"><div class="lab" data-i18n="plays">總遊玩</div><div class="val" id="statPlay">707 次</div></div>
-        <div class="stat"><div class="lab" data-i18n="charts">有成績譜面</div><div class="val" id="statCharts">525 / 6,528</div></div>
+        <div class="stat"><div class="lab" data-i18n="level">等級</div><div class="val" id="statLv">—</div></div>
+        <div class="stat"><div class="lab">OVER POWER</div><div class="val" id="statOP">—</div></div>
+        <div class="stat"><div class="lab" data-i18n="plays">總遊玩</div><div class="val" id="statPlay">—</div></div>
+        <div class="stat"><div class="lab" data-i18n="charts">有成績譜面</div><div class="val" id="statCharts">—</div></div>
       </div>
     </div>
     <div class="sync-line loading" id="syncLine"><span class="sync-msg"><span class="dot"></span><span id="syncText">同步中…</span></span><button class="resync-btn" id="resyncBtn" type="button" data-i18n="resync" disabled>重新同步</button></div>
@@ -465,7 +465,7 @@ table.detail th{color:var(--muted);font-size:12.5px;letter-spacing:.05em}
     <button class="resync-btn" id="ratingModalCloseBtn" type="button" data-i18n="ratingClose">關閉</button>
   </div>
 </div>
-<div class="ver">v2027.01.01-1</div>
+<div class="ver">v2027.01.01-2</div>
 
 <script>
 "use strict";
@@ -521,7 +521,10 @@ var SNAPSHOT = {
     {gate:"UNIVERSE",song:"Melodiniq",artist:"onoken a.k.a. owl＊tree",version:"X-VERSE-X",status:"待確認",score:"",grade:"",note:""}
   ]
 };
-var state = { basic:SNAPSHOT, songs:[], titles:[], gates:SNAPSHOT.gates, live:false, syncState:"loading", syncedAt:"", failedCount:0 };
+/* 初始空狀態：抓到試算表新資料才顯示成績；SNAPSHOT 只在抓取失敗時備援（狀態列標快照日期、非即時） */
+var EMPTY_BASIC={syncDate:"",lastPlay:"",player:"",lv:"",team:"",rating:"",ratingOfficial:"",bestTitle:"",
+  op:"",playCount:"",diffStats:[],totalStat:"",best:[],new20:[]};
+var state = { basic:EMPTY_BASIC, songs:[], titles:[], gates:[], live:false, syncState:"loading", syncedAt:"", failedCount:0 };
 /* ---------- i18n（中文為主，右上角切換，localStorage 記住） ---------- */
 var LANG="zh";
 try{var savedLang=localStorage.getItem("chunithm-lang");if(savedLang==="en"||savedLang==="zh")LANG=savedLang;}catch(e){}
@@ -542,7 +545,7 @@ all:"全部",allRarity:"全部稀有度",allStatus:"全部狀態",allCategory:"�
 gateExplain:"每個 GATE 對應一個舊版本，達成官方條件開啟 GATE 後，挑戰課題曲並在 Link GAUGE 剩餘下通關即可解禁。點任一條可以看解禁條件與各難度詳情。",
 foot:"資料來源：試算表「CHUNITHM總成績」（基本資料 / 各難度 / WORLD'S END / LinkedGate / 稱號分頁），頁面開啟時即時抓取，抓不到時顯示內嵌快照。定數以 CRITLOG 國際版為準，NET 本身不顯示定數。曲繪對照 ChuniMaru 國際版曲庫（1604 首），找不到的歌以色塊加曲名首字代替。",
 team:"隊伍 ",best:"歷史最高 ",playsSuffix:" 次",jacketAlt:" 曲繪",
-syncLoading:"同步中…抓取試算表「CHUNITHM總成績」",ratingVerifyMismatch:"⚠ Rating 不一致：官方 {official}，網站自算 {computed}（差 {diff}）。可能定數版本不同，或新歌尚未入目錄；官方值不自動更改。",ratingVerifyIncomplete:"Rating 無法完整驗證：官方 {official}，B50 有 {n} 張找不到定數（已算 {counted}/{total} 張），先不判定一致或不一致。",ratingModalTitle:"Rating 驗證不一致",ratingModalBody:"玩家 {player}：官方 Rating {official}，網站自算 {computed}，差 {diff}。",ratingModalReason:"可能原因：定數版本不同，或新歌尚未入目錄。官方值不會被自動更改。",ratingClose:"關閉",ratingUnknownPlayer:"（未知玩家）",syncOk:"已同步試算表「CHUNITHM總成績」· {time} 抓取 · 資料同步 {date}",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",
+loadingPlayer:"載入中…",gateLoading:"載入中…同步後顯示 Linked Gate 狀態。",syncLoading:"同步中…抓取試算表「CHUNITHM總成績」",ratingVerifyMismatch:"⚠ Rating 不一致：官方 {official}，網站自算 {computed}（差 {diff}）。可能定數版本不同，或新歌尚未入目錄；官方值不自動更改。",ratingVerifyIncomplete:"Rating 無法完整驗證：官方 {official}，B50 有 {n} 張找不到定數（已算 {counted}/{total} 張），先不判定一致或不一致。",ratingModalTitle:"Rating 驗證不一致",ratingModalBody:"玩家 {player}：官方 Rating {official}，網站自算 {computed}，差 {diff}。",ratingModalReason:"可能原因：定數版本不同，或新歌尚未入目錄。官方值不會被自動更改。",ratingClose:"關閉",ratingUnknownPlayer:"（未知玩家）",syncOk:"已同步試算表「CHUNITHM總成績」· {time} 抓取 · 資料同步 {date}",syncLastPlay:" · 最後遊玩 {date}",resync:"重新同步",resyncing:"同步中…",syncFailKeep:"重新同步失敗，顯示上次同步資料（{time} 抓取 · 資料同步 {date}）",syncPartial:"部分同步：基本資料已更新，{n}/9 個分頁抓取失敗，全曲 / 稱號可能不是最新 · {time} 抓取",
 syncPending:" · 全曲 / 稱號待爬蟲填入",syncFail:"抓取失敗，顯示內嵌快照（快照日期 {date}，非即時資料）",
 unlocked:"已解禁",locked:"未解禁",tbc:"待確認",obtained:"已取得",bbbBelow:"BBB以下",
 gateDetail:"詳情 ›",gateCondTitle:"解禁條件（海外）",gateDiscover:"發現條件",gateUnlock:"解放條件",gateSongs:"對象曲",
@@ -573,7 +576,7 @@ all:"All",allRarity:"All rarities",allStatus:"All statuses",allCategory:"All cat
 gateExplain:"Each GATE corresponds to a past version. Meet the official requirements to open the GATE, then clear its song with Link GAUGE remaining to unlock it. Tap a row for unlock conditions and per-difficulty details.",
 foot:"Data source: the “CHUNITHM總成績” spreadsheet (Profile / difficulty / WORLD'S END / LinkedGate / Titles tabs), fetched live on page load, with an embedded snapshot shown if the fetch fails. Chart constants follow CRITLOG International, as NET does not show constants. Jackets are matched against the ChuniMaru international library (1,604 songs); unmatched songs use a color block with the title's first character.",
 team:"Team ",best:"Best ",playsSuffix:" plays",jacketAlt:" jacket",
-syncLoading:"Syncing… fetching the “CHUNITHM總成績” spreadsheet",ratingVerifyMismatch:"⚠ Rating mismatch: official {official}, site-computed {computed} (diff {diff}). Constants may differ by version, or a new song is not in the catalog yet; the official value is not changed automatically.",ratingVerifyIncomplete:"Rating cannot be fully verified: official {official}, {n} B50 charts have no constant found ({counted}/{total} counted); not judged as matching or mismatching.",ratingModalTitle:"Rating verification mismatch",ratingModalBody:"Player {player}: official Rating {official}, site-computed {computed}, diff {diff}.",ratingModalReason:"Possible causes: constants differ by version, or a new song is not in the catalog yet. The official value is not changed automatically.",ratingClose:"Close",ratingUnknownPlayer:"(unknown player)",syncOk:"Synced with “CHUNITHM總成績” · fetched {time} · data synced {date}",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",
+loadingPlayer:"Loading…",gateLoading:"Loading… Linked Gate status will show after syncing.",syncLoading:"Syncing… fetching the “CHUNITHM總成績” spreadsheet",ratingVerifyMismatch:"⚠ Rating mismatch: official {official}, site-computed {computed} (diff {diff}). Constants may differ by version, or a new song is not in the catalog yet; the official value is not changed automatically.",ratingVerifyIncomplete:"Rating cannot be fully verified: official {official}, {n} B50 charts have no constant found ({counted}/{total} counted); not judged as matching or mismatching.",ratingModalTitle:"Rating verification mismatch",ratingModalBody:"Player {player}: official Rating {official}, site-computed {computed}, diff {diff}.",ratingModalReason:"Possible causes: constants differ by version, or a new song is not in the catalog yet. The official value is not changed automatically.",ratingClose:"Close",ratingUnknownPlayer:"(unknown player)",syncOk:"Synced with “CHUNITHM總成績” · fetched {time} · data synced {date}",syncLastPlay:" · Last played {date}",resync:"Resync",resyncing:"Syncing…",syncFailKeep:"Resync failed; showing last synced data (fetched {time} · data synced {date})",syncPartial:"Partial sync: profile updated, but {n}/9 tabs failed to load; songs / titles may be stale · fetched {time}",
 syncPending:" · All songs / titles pending crawler",syncFail:"Fetch failed; showing embedded snapshot (snapshot date {date}, not live data)",
 unlocked:"Unlocked",locked:"Locked",tbc:"TBC",obtained:"Obtained",bbbBelow:"BBB & below",
 gateDetail:"Details ›",gateCondTitle:"Unlock conditions (international)",gateDiscover:"Discovery",gateUnlock:"Unlock requirement",gateSongs:"Target songs",
@@ -919,7 +922,7 @@ function diffTagHTML(diff){
 /* ---------- render ---------- */
 function renderBasic(){
   var b=state.basic;
-  $("playerName").textContent=b.player||"—";
+  $("playerName").textContent=b.player||t("loadingPlayer");
   $("playerTeam").textContent=b.team?(t("team")+b.team):"";
   $("ratingVal").textContent=(b.rating===""||b.rating==null)?"—":(isNaN(parseFloat(b.rating))?b.rating:parseFloat(b.rating).toFixed(2));
   $("ratingSub").textContent=b.bestTitle?(t("best")+b.bestTitle):"";
@@ -929,13 +932,13 @@ function renderBasic(){
   $("statPlay").textContent=b.playCount?(fmtScore(b.playCount)+t("playsSuffix")):"—";
   var tm=String(b.totalStat||"").match(/(\d+)\s*\/\s*(\d+)/);
   $("statCharts").textContent=tm?(Number(tm[1]).toLocaleString()+" / "+Number(tm[2]).toLocaleString()):(b.totalStat||"—");
-  $("diffGrid").innerHTML=b.diffStats.map(function(d){
+  $("diffGrid").innerHTML=(b.diffStats.length?b.diffStats:DIFFS.slice(0,5).map(function(d){return [d,""];})).map(function(d){
     var m=String(d[1]).match(/(\d+)\s*\/\s*(\d+)/);
     var have=m?+m[1]:0,total=m?+m[2]:0,pct=total?Math.round(have/total*1000)/10:0;
     return '<div class="diff"><div class="name '+(d[0]==="WORLD'S END"?"WE":d[0])+'">'+esc(d[0])+'</div>'+
-      '<div class="num">'+have.toLocaleString()+' <small>/ '+total.toLocaleString()+'</small></div>'+
+      '<div class="num">'+(total?have.toLocaleString()+' <small>/ '+total.toLocaleString()+'</small>':"—")+'</div>'+
       '<div class="bar"><i style="width:'+pct+'%;background:'+DIFF_COLOR[d[0]]+'"></i></div>'+
-      '<div class="pct">'+pct+'%</div></div>';
+      '<div class="pct">'+(total?pct+'%':"—")+'</div></div>';
   }).join("");
   var card=function(s,i){
     var g=gradeOf(s[1]);
@@ -1038,6 +1041,7 @@ var GATE_INFO={
 var openGateIndex=-1;
 function gateNote(g){var n=String(g.note||"").trim();return /play\s*count/i.test(n)?"":n;}
 function renderGates(){
+  if(!state.gates.length){$("gateGrid").innerHTML='<div class="empty">'+esc(t("gateLoading"))+'</div>';return;}
   $("gateGrid").innerHTML=state.gates.map(function(g,i){
     var open=/已解禁|解禁済|OPEN/i.test(g.status)&&!/未解禁/.test(g.status);
     var locked=/未解禁/.test(g.status);
